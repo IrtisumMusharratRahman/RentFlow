@@ -132,7 +132,9 @@ rentflow/
   - `test: add integration test for rent payment flow`
   - `chore: configure docker-compose`
   - `docs: add phase 1 writeup`
-- Commit after each completed project task
+- Never commit or push automatically. Require explicit user instruction for both actions.
+- After each task, leave changes uncommitted so the user can inspect them manually.
+- User reviews and merges changes manually unless explicitly requesting AI assistance.
 - Never commit secrets, API keys, or connection strings with real values
 
 ## How to Run Locally
