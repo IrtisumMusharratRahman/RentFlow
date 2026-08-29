@@ -1,0 +1,40 @@
+<div class="p-4 max-w-2xl mx-auto space-y-4">
+  @if (!isAuthenticated()) {
+    <button
+      class="rounded bg-blue-600 px-4 py-2 text-white"
+      (click)="login()"
+    >
+      Log in
+    </button>
+  } @else {
+    <p>Logged in as <strong>{{ orgService.user()?.email }}</strong></p>
+
+    <h2 class="text-lg font-semibold">Your organizations</h2>
+    @if (orgService.orgs().length === 0) {
+      <p class="text-gray-600">No organizations yet.</p>
+    } @else {
+      <ul class="space-y-2">
+        @for (org of orgService.orgs(); track org.orgId) {
+          <li>
+            <button
+              class="rounded border px-3 py-1"
+              [class.bg-blue-100]="org.orgId === orgService.selectedOrgId()"
+              (click)="orgService.selectOrg(org.orgId)"
+            >
+              {{ org.orgName }} ({{ org.role }})
+            </button>
+          </li>
+        }
+      </ul>
+    }
+
+    <p>Selected org: <strong>{{ orgService.selectedOrgId() }}</strong></p>
+
+    <button
+      class="rounded bg-gray-600 px-4 py-2 text-white"
+      (click)="logout()"
+    >
+      Log out
+    </button>
+  }
+</div>
