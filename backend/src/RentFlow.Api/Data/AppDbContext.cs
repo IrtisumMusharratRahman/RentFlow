@@ -1,3 +1,4 @@
+using System.Reflection;
 using Microsoft.EntityFrameworkCore;
 using RentFlow.Api.Common;
 using RentFlow.Api.Entities;
@@ -7,13 +8,11 @@ namespace RentFlow.Api.Data;
 public class AppDbContext : DbContext
 {
     private readonly ICurrentContext? _currentContext;
-    private readonly Guid _currentOrgId;
 
     public AppDbContext(DbContextOptions<AppDbContext> options, ICurrentContext? currentContext = null)
         : base(options)
     {
         _currentContext = currentContext;
-        _currentOrgId = _currentContext?.OrgId ?? Guid.Empty;
     }
 
     public DbSet<Organization> Organizations => Set<Organization>();
@@ -34,17 +33,19 @@ public class AppDbContext : DbContext
                      .Select(t => t.ClrType))
         {
             var apply = typeof(AppDbContext)
-                .GetMethod(nameof(ApplyAuditableFilter), System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!
+                .GetMethod(nameof(ApplyAuditableFilter), BindingFlags.NonPublic | BindingFlags.Instance)!
                 .MakeGenericMethod(entityType);
-            apply.Invoke(null, new object[] { modelBuilder, _currentOrgId });
+            apply.Invoke(this, new object[] { modelBuilder });
         }
 
         modelBuilder.Entity<User>()
             .HasQueryFilter(u => u.DeletedAt == null);
     }
 
-    private static void ApplyAuditableFilter<T>(ModelBuilder modelBuilder, Guid currentOrgId) where T : AuditableEntity
+    private void ApplyAuditableFilter<T>(ModelBuilder modelBuilder) where T : AuditableEntity
     {
-        modelBuilder.Entity<T>().HasQueryFilter(e => e.OrgId == currentOrgId && e.DeletedAt == null);
+        modelBuilder.Entity<T>()
+            .HasQueryFilter(e => e.OrgId == (_currentContext == null ? Guid.Empty : _currentContext.OrgId)
+                                 && e.DeletedAt == null);
     }
 }
