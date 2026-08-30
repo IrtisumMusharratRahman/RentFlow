@@ -64,6 +64,8 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 
 builder.Services.AddScoped<ICurrentContext, CurrentContextService>();
 builder.Services.AddScoped<CurrentContextService>();
+builder.Services.AddScoped<IOrganizationService, OrganizationService>();
+builder.Services.AddScoped<IOrganizationMemberService, OrganizationMemberService>();
 
 var app = builder.Build();
 

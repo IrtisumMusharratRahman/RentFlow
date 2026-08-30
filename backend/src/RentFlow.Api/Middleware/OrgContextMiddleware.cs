@@ -68,7 +68,9 @@ public class OrgContextMiddleware
 
         if (!hasOrgHeader)
         {
-            if (!path.Equals("/api/me", StringComparison.OrdinalIgnoreCase))
+            var normalizedPath = path.TrimEnd('/');
+            if (!normalizedPath.Equals("/api/me", StringComparison.OrdinalIgnoreCase)
+                && !normalizedPath.Equals("/api/organizations", StringComparison.OrdinalIgnoreCase))
             {
                 context.Response.StatusCode = StatusCodes.Status400BadRequest;
                 await context.Response.WriteAsJsonAsync(new
@@ -93,6 +95,7 @@ public class OrgContextMiddleware
         }
 
         var membership = await db.OrganizationMembers
+            .IgnoreQueryFilters()
             .FirstOrDefaultAsync(m => m.UserId == user.Id && m.OrgId == orgId && m.DeletedAt == null);
 
         if (membership is null)
