@@ -60,7 +60,7 @@ public class OrganizationMembersController : ControllerBase
         }
 
         var response = result.Value!;
-        return Created($"/api/organizations/{orgId}/members/{response.UserId}", new { data = response });
+        return CreatedAtAction(nameof(List), new { orgId }, new { data = response });
     }
 
     [HttpDelete("{userId:guid}")]
